@@ -705,11 +705,11 @@ def _can_clear_stage_cached(state, player: int, sid: str) -> bool:
 
 
 # Compiled stage-ENTER rules: (player, sid) -> (state) -> bool. Populated in
-# set_rules alongside `_STAGE_CLEAR_RULES`: the field-token check, with the
-# vanilla parent gate folded in by the parent-gate loop (the same region gate
-# the stage entrance carries). No gem pouch, no WIZLOCK skills, no vanilla DNF
-# prereqs: a stage is ENTER-able when it is open in logic, whether or not it
-# could ever be beaten. Backs `field_need: "enter"` / `"engage"` achievements.
+# set_rules alongside `_STAGE_CLEAR_RULES`: the field-token check ONLY. No
+# vanilla parent gate (the mod lets you play any field whose token you hold),
+# no gem pouch, no WIZLOCK skills, no vanilla DNF prereqs: a stage is ENTER-able
+# as soon as its token is collected, whether or not it is in logic to beat.
+# Backs `field_need: "enter"` / `"engage"` achievements.
 #
 # Stages absent from this dict are unconditionally enter-able (start stage) —
 # same convention as _STAGE_CLEAR_RULES.
@@ -732,8 +732,8 @@ def _enter_in(data, state, player: int, sid: str) -> bool:
     if rule is None:
         data[sid] = True
         return True
-    # Cycle guard (defensive): the parent gate recurses through the Cleared
-    # event, never back into the enter rules.
+    # Cycle guard (defensive): enter rules are a plain token check and never
+    # recurse back into the enter rules.
     data[sid] = False
     ok = rule(state)
     data[sid] = ok
@@ -753,8 +753,8 @@ def _pouch_in(data, state, player: int, sid: str) -> bool:
 
 
 def _can_enter_stage_cached(state, player: int, sid: str) -> bool:
-    """True iff `sid` is open in logic: its field token is held and its vanilla
-    parent is beaten. Strictly weaker than `_can_clear_stage_cached`."""
+    """True iff `sid` can be entered: its field token is held (no parent gate).
+    Strictly weaker than `_can_clear_stage_cached`."""
     return _enter_in(_get_caches(state, player)[4], state, player, sid)
 
 
@@ -1514,11 +1514,11 @@ def _compile_dnf(groups: list, world, is_progressive: bool, field_need: str = "b
     `field_need` selects how the consolidated per-stage check is satisfied:
       * `"beat"` (default, and what every stage-prereq DNF uses) — the stage
         must be CLEARABLE (`_can_reach_any_stage`).
-      * `"engage"` — the stage must be open in logic AND its gem pouch usable
+      * `"engage"` — the stage's token is held AND its gem pouch usable
         (`_can_enter_any_stage(..., need_pouch=True)`). With no per-stage token
-        to bind to: some open stage with a usable pouch.
-      * `"enter"` — the stage need only be open in logic (token + vanilla
-        parent beaten). With no per-stage token: any open stage, which the
+        to bind to: some enter-able stage with a usable pouch.
+      * `"enter"` — the stage's token need only be held (no vanilla parent
+        gate). With no per-stage token: any enter-able stage, which the
         starter always is, so no extra predicate.
     Multi-colour gem groups stay CLEAR-based under every level (a field you can
     actually build those gems on) — conservative, never looser.
@@ -2244,16 +2244,11 @@ def set_rules(world: "GemcraftFrostbornWrathWorld") -> None:
                 )
             else:
                 _STAGE_CLEAR_RULES[(player, _sid)] = _gate
-            # Same for the ENTER rules: a stage is only open in logic once its
-            # vanilla parent is beaten (the region gate), so `field_need`
-            # "enter" / "engage" achievements see exactly what the region sees.
-            _enter = _STAGE_ENTER_RULES.get((player, _sid))
-            if _enter is not None:
-                _STAGE_ENTER_RULES[(player, _sid)] = (
-                    lambda state, r=_enter, w=_gate: r(state) and w(state)
-                )
-            else:
-                _STAGE_ENTER_RULES[(player, _sid)] = _gate
+            # The ENTER rules deliberately do NOT get the parent gate: the mod
+            # never stops you playing a field whose token you hold, so
+            # `field_need` "enter" / "engage" achievements only need the token
+            # (+ pouch for engage). Pacing for those comes from their
+            # `fieldsBeaten:N` floor, not the vanilla parent chain.
         # The "Clear <sid>" event fires on CLEAR, so it mirrors the Journey
         # location's clearability rule (WIZLOCK skills + pouch + DNF prereqs);
         # region reachability already supplies token + parent. Without this the

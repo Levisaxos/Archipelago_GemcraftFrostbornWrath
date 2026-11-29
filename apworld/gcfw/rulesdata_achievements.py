@@ -80,7 +80,7 @@ achievement_requirements = {
         "details": "Activate a shrine during rain weather.",
         "requirements": ["eShrine:1", "wRain", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Awakening": {
         "ap_id": 2029,
@@ -89,7 +89,7 @@ achievement_requirements = {
         "details": "Activate a shrine for the first time.",
         "requirements": ["eShrine:1", "fieldsBeaten:0"],
         "required_effort": "Trivial",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Earthquake": {
         "ap_id": 2144,
@@ -98,7 +98,7 @@ achievement_requirements = {
         "details": "Activate shrines 4 times total in one battle (any combination).",
         "requirements": ["eShrine", "minWave:30", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "beat",
+        "field_need": "engage",
     },
     "Addicted": {
         "ap_id": 2006,
@@ -107,7 +107,7 @@ achievement_requirements = {
         "details": "Activate shrines a total of 12 times across battles.",
         "requirements": [["eShrine:2", "fieldsBeaten:0"]],
         "required_effort": "Minor",
-        "field_need": "beat",
+        "field_need": "engage",
     },
     "Double Strike": {
         "ap_id": 2134,
@@ -125,7 +125,7 @@ achievement_requirements = {
         "details": "Activate the same shrine 5 times in one battle.",
         "requirements": ["eShrine", "minWave:40", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "beat",
+        "field_need": "engage",
     },
     "Second Thoughts": {
         "ap_id": 2462,
@@ -397,7 +397,10 @@ achievement_requirements = {
         "game_id": 67,
         "description": "Build 15 towers.",
         "details": "Build 15 towers in one battle.",
-        "requirements": ["eTower", "fieldsBeaten:15"],
+        "requirements": [
+            ["eTower", "fieldsBeaten:15"],
+            ["minWave:50", "fieldsBeaten:0"],
+        ],
         "required_effort": "Minor",
         "field_need": "enter",
     },
@@ -908,7 +911,7 @@ achievement_requirements = {
         "details": "Demolish your own structure once.",
         "requirements": ["fieldsBeaten:0"],
         "required_effort": "Trivial",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Landing Spot": {
         "ap_id": 2301,
@@ -926,7 +929,7 @@ achievement_requirements = {
         "details": "Deplete a mana shard while a shadow is on the field.",
         "requirements": ["tRitual", "eManaShard", "rShadow", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Mana First": {
         "ap_id": 2323,
@@ -935,7 +938,7 @@ achievement_requirements = {
         "details": "Deplete a mana shard while at least 300 swarmlings are on the field.",
         "requirements": ["eManaShard", "minSwarmlings:300", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Blackout": {
         "ap_id": 2046,
@@ -1633,7 +1636,7 @@ achievement_requirements = {
         "details": "Harvest 9,000 mana from a corrupted mana shard.",
         "requirements": ["eCorruptedManaShard", "fieldsBeaten:0"],
         "required_effort": "Major",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Dry Puddle": {
         "ap_id": 2138,
@@ -2219,7 +2222,7 @@ achievement_requirements = {
         "details": "Have zero gems on the battlefield when wave 20 starts.",
         "requirements": ["minWave:20", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "beat",
+        "field_need": "enter",
     },
     "Nature Takes Over": {
         "ap_id": 2356,
@@ -2271,7 +2274,7 @@ achievement_requirements = {
         "description": "Have 15 or more beacons standing at the end of the battle.",
         "requirements": [["tDarkMasonry", "minWave:20", "fieldsBeaten:0"], ["tDarkMasonry", "minWave:10", "eBeacon:5", "fieldsBeaten:0"]],
         "required_effort": "Minor",
-        "field_need": "beat",
+        "field_need": "enter",
     },
     "Put Those Down Now!": {
         "ap_id": 2424,
@@ -2447,7 +2450,7 @@ achievement_requirements = {
         "description": "Hit 15 frozen monsters with shrines.",
         "requirements": ["sFreeze", "eShrine", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Melting Pulse": {
         "ap_id": 2342,
@@ -2455,7 +2458,7 @@ achievement_requirements = {
         "description": "Hit 75 frozen monsters with shrines.",
         "requirements": ["sFreeze", "eShrine", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Shattered Waves": {
         "ap_id": 2473,
@@ -2464,7 +2467,7 @@ achievement_requirements = {
         "details": "Hit 225 frozen monsters with shrines.",
         "requirements": ["sFreeze", "eShrine", "minMonsters:225", "fieldsBeaten:0"],
         "required_effort": "Major",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Shaken Ice": {
         "ap_id": 2465,
@@ -2473,7 +2476,7 @@ achievement_requirements = {
         "details": "Hit 475 frozen monsters with shrines.",
         "requirements": ["sFreeze", "eShrine", "minMonsters:475", "fieldsBeaten:0"],
         "required_effort": "Extreme",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Twice the Shock": {
         "ap_id": 2583,
@@ -2482,7 +2485,7 @@ achievement_requirements = {
         "details": "Hit the same monster 2x with shrines.",
         "requirements": ["eShrine", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Stumbling": {
         "ap_id": 2529,
@@ -2500,7 +2503,7 @@ achievement_requirements = {
         "details": "Hit 150 whited-out monsters with shrines.",
         "requirements": ["sWhiteout", "eShrine", "fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Hope has fallen": {
         "ap_id": 2247,
@@ -3651,32 +3654,32 @@ achievement_requirements = {
         "details": "Reach -8% banishment cost on the orb (requires gems with banishment effects in orb amplifiers).",
         "requirements": ["fieldsBeaten:0"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Close Quarter": {
         "ap_id": 2095,
         "game_id": 252,
         "description": "Reach -12% decreased banishment cost with your orb.",
-        "requirements": ["sAmplifiers", "sOrbOfPresence", "fieldsBeaten:0"],
+        "requirements": ["sAmplifiers", "sOrbOfPresence", "fieldsBeaten:10"],
         "required_effort": "Major",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Desperate Clash": {
         "ap_id": 2122,
         "game_id": 253,
         "description": "Reach -16% decreased banishment cost with your orb.",
-        "requirements": ["sAmplifiers", "sOrbOfPresence", "fieldsBeaten:0"],
+        "requirements": ["sAmplifiers", "sOrbOfPresence", "fieldsBeaten:40"],
         "required_effort": "Extreme",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Insane Investment": {
         "ap_id": 2276,
         "game_id": 279,
         "description": "Reach -20% decreased banishment cost with your orb.",
         "details": "Reach -20% banishment cost on the orb.",
-        "requirements": ["sAmplifiers", "sOrbOfPresence", "fieldsBeaten:0"],
+        "requirements": ["sAmplifiers", "sOrbOfPresence", "fieldsBeaten:50"],
         "required_effort": "Extreme",
-        "field_need": "enter",
+        "field_need": "engage",
     },
     "Shatter Them All": {
         "ap_id": 2471,
@@ -3763,7 +3766,7 @@ achievement_requirements = {
         "description": "Reach 5.000 mana harvested from shards through all the battles.",
         "requirements": ["eManaShard:1", "fieldsBeaten:0"],
         "required_effort": "Trivial",
-        "field_need": "enter",
+        "field_need": "engage",
         "cumulative": "mana harvested from shards",
     },
     "Mana Tap": {
@@ -3773,7 +3776,7 @@ achievement_requirements = {
         "details": "Cumulative across all battles: harvest 10,000 mana from shards.",
         "requirements": ["eManaShard:1", "fieldsBeaten:20"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "engage",
         "cumulative": "mana harvested from shards",
     },
     "Shard Siphon": {
@@ -3783,7 +3786,7 @@ achievement_requirements = {
         "details": "Cumulative across all battles: harvest 20,000 mana from shards.",
         "requirements": ["eManaShard:1", "fieldsBeaten:40"],
         "required_effort": "Major",
-        "field_need": "enter",
+        "field_need": "engage",
         "cumulative": "mana harvested from shards",
     },
     "The Mana Reaper": {
@@ -3793,7 +3796,7 @@ achievement_requirements = {
         "details": "Cumulative across all battles: harvest 100,000 mana from shards.",
         "requirements": ["eManaShard:1", "fieldsBeaten:75"],
         "required_effort": "Extreme",
-        "field_need": "enter",
+        "field_need": "engage",
         "cumulative": "mana harvested from shards",
     },
     "Eggs Royale": {
@@ -4132,7 +4135,7 @@ achievement_requirements = {
         "details": "Cumulative across all battles: win 10 battles.",
         "requirements": ["fieldsBeaten:0"],
         "required_effort": "Trivial",
-        "field_need": "enter",
+        "field_need": "beat",
         "cumulative": "battles won",
     },
     "I Have Experience": {
@@ -4141,7 +4144,7 @@ achievement_requirements = {
         "description": "Reach 50 battles won.",
         "requirements": ["fieldsBeaten:10"],
         "required_effort": "Minor",
-        "field_need": "enter",
+        "field_need": "beat",
         "cumulative": "battles won",
     },
     "Forged in Battle": {
@@ -4150,7 +4153,7 @@ achievement_requirements = {
         "description": "Reach 200 battles won.",
         "requirements": ["fieldsBeaten:40"],
         "required_effort": "Major",
-        "field_need": "enter",
+        "field_need": "beat",
         "cumulative": "battles won",
     },
     "Well Earned": {
@@ -4160,7 +4163,7 @@ achievement_requirements = {
         "details": "Cumulative across all battles: win 500 battles.",
         "requirements": ["fieldsBeaten:75"],
         "required_effort": "Extreme",
-        "field_need": "enter",
+        "field_need": "beat",
         "cumulative": "battles won",
     },
     "Unsupportive": {
@@ -5230,7 +5233,7 @@ achievement_requirements = {
         "details": "Kill 5 wraiths with shrines while raining (or as listed by the IngameAchiChecker logic).",
         "requirements": ["fieldsBeaten:0"],
         "required_effort": "Trivial",
-        "field_need": "enter",
+        "field_need": "engage",
         "untrackable": True,
     },
     "Early Harvest": {
@@ -5239,7 +5242,7 @@ achievement_requirements = {
         "description": "Harvest 2.500 mana from shards before wave 3 starts.",
         "requirements": ["eManaShard", "fieldsBeaten:0"],
         "required_effort": "Trivial",
-        "field_need": "enter",
+        "field_need": "engage",
         "untrackable": True,
     },
     "Fully Lit": {

@@ -1,5 +1,6 @@
 package tracker {
     import Bezel.Logger;
+    import com.giab.games.gcfw.GV;
     import data.AV;
     import data.EmbeddedData;
 
@@ -37,6 +38,8 @@ package tracker {
         var _dirty: Boolean = true;
         private
         var _lastFields: int = -1; // fields in logic at last recompute (for staleness)
+        private
+        var _stagesWithAch: Object = null; // strId -> true: some missing in-logic achievement is field-specific there. Null = rebuild.
 
         public
         function AchievementLogicEvaluator(logger: Logger, modName: String) {
@@ -93,6 +96,7 @@ package tracker {
         public
         function markDirty(): void {
             _dirty = true;
+            _stagesWithAch = null;
         }
 
         // -----------------------------------------------------------------------
@@ -273,8 +277,11 @@ package tracker {
          * { name, description, apId }.  Draws from the same set behind the
          * panel's green dots (AV.sessionData.achievementNamesInLogic): missing,
          * in-logic, non-excluded.  "specific" = completable by playing THIS
-         * field; "global" = obtainable on any clearable field.  Achievements
-         * bound only to OTHER fields are omitted.
+         * field; "global" = field-independent, listed only when THIS field
+         * meets its field_need (enter: token held, engage: + usable gems here,
+         * beat: field in logic).  Only achievements that can be earned on this
+         * field right now are returned; ones bound to OTHER fields, or globals
+         * this field can't host yet, are omitted.
          */
         public
         function getFieldAchievements(strId: String): Object {
@@ -291,9 +298,12 @@ package tracker {
                 var achData: Object = _achievementData[achName];
                 if (achData == null)
                     continue;
+                var need: String = String(achData.field_need);
                 var cls: String = _logicEvaluator.classifyForStage(
-                    achData.requirements as Array, strId);
+                    achData.requirements as Array, strId, need);
                 if (cls == "other")
+                    continue;
+                if (cls == "global" && !_logicEvaluator.stageMeetsFieldNeed(strId, need))
                     continue;
                 var entry: Object = {
                     name: achName,
@@ -306,6 +316,55 @@ package tracker {
                     global.push(entry);
             }
             return { specific: specific, global: global };
+        }
+
+        /**
+         * strId -> true for every stage where some missing, in-logic achievement can be earned now: field-specific ones on their qualifying fields, field-independent ones on every field that meets their field_need (enter: token held, engage: + usable gems, beat: in logic).
+         * Same rule as the field popup's A:N list (getFieldAchievements), so a tile is "achievements here" exactly when that list is non-empty.  Backs the map tinter's yellow / purple states.
+         * Cached until the next logic change (markDirty / recompute).
+         */
+        public
+        function getStagesWithAchievements(): Object {
+            getInLogicAchApIds(); // recomputes (and clears the cache) when stale
+            if (_stagesWithAch != null)
+                return _stagesWithAch;
+            var out: Object = {};
+            var names: Array = AV.sessionData.achievementNamesInLogic as Array;
+            if (_logicEvaluator != null && names != null) {
+                if (_fieldEvaluator != null) _fieldEvaluator.recompute();
+                var needDone: Object = {}; // field_need -> true once its qualifying fields are in `out`
+                for each (var achName: String in names) {
+                    var achData: Object = _achievementData[achName];
+                    if (achData == null) continue;
+                    try {
+                        var need: String = String(achData.field_need);
+                        if (need != "enter" && need != "engage")
+                            need = "beat";
+                        var isGlobal: Boolean = _logicEvaluator.specificStagesFor(achData.requirements as Array, need, out);
+                        if (isGlobal && needDone[need] !== true) {
+                            needDone[need] = true;
+                            _addStagesMeetingNeed(need, out);
+                        }
+                    } catch (e: Error) {
+                        _logger.log(_modName, "getStagesWithAchievements error for '" + achName + "': " + e.message);
+                    }
+                }
+            }
+            _stagesWithAch = out;
+            return out;
+        }
+
+        /** Mark every stage that meets `need` on its own (LogicEvaluator.stageMeetsFieldNeed). */
+        private
+        function _addStagesMeetingNeed(need: String, out: Object): void {
+            if (GV.stageCollection == null || GV.stageCollection.stageMetas == null)
+                return;
+            for each (var meta: * in GV.stageCollection.stageMetas) {
+                if (meta == null) continue;
+                var sid: String = String(meta.strId);
+                if (out[sid] !== true && _logicEvaluator.stageMeetsFieldNeed(sid, need))
+                    out[sid] = true;
+            }
         }
 
         /**
@@ -329,6 +388,7 @@ package tracker {
         function _recompute(): void {
             var result: Object = {};
             var names: Array = [];
+            _stagesWithAch = null;
 
             if (_logicEvaluator == null || _achievementData == null) {
                 AV.sessionData.achievementsInLogic = result;

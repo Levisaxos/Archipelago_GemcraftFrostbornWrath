@@ -271,8 +271,10 @@ package tracker {
          * Returns:
          *   "specific" — some DNF group's per-stage tokens can ALL be satisfied
          *                by THIS stage (strId is in the intersected candidate
-         *                set), strId is currently in logic, and that group's
-         *                non-stage tokens (skills/traits/counters) are all met.
+         *                set), strId meets the achievement's `fieldNeed`
+         *                (enter: token held, engage: + usable gems, beat: in
+         *                logic), and that group's non-stage tokens
+         *                (skills/traits/counters) are all met.
          *                The achievement is completable by playing this field.
          *   "global"   — no passing group binds to a stage (every passing group
          *                is loadout/global tokens only), so it's obtainable on
@@ -283,12 +285,11 @@ package tracker {
          * Mirrors _evaluateAndGroupBound's binding, but pins the bound stage to
          * strId instead of "any stage in fieldsInLogic".
          */
-        public function classifyForStage(requirements:Array, strId:String):String {
+        public function classifyForStage(requirements:Array, strId:String, fieldNeed:String = "beat"):String {
             if (requirements == null || requirements.length == 0)
                 return "global";
             if (_fieldEvaluator != null)
                 _fieldEvaluator.recompute();
-            var fil:Object = (AV.sessionData != null) ? AV.sessionData.fieldsInLogic : null;
             var groups:Array = (requirements[0] is Array) ? requirements : [requirements];
             var sawGlobalGroup:Boolean = false;
             for each (var group:* in groups)
@@ -356,8 +357,8 @@ package tracker {
                     continue;
                 }
                 // Stage-bound group: doable HERE iff strId is a candidate and
-                // this field is currently in logic.
-                if (candidates != null && fil != null && fil[strId] == true)
+                // this field meets the achievement's field need.
+                if (candidates != null && _stageSetMet([strId], fieldNeed))
                 {
                     for each (var sid:String in candidates)
                     {
@@ -369,6 +370,98 @@ package tracker {
             if (sawGlobalGroup)
                 return "global";
             return "other";
+        }
+
+        /** True iff stage `strId` satisfies `fieldNeed` on its own (enter: token held / free, engage: + usable gems, beat: in logic). Used by the field popup to colour field-independent achievements. */
+        public function stageMeetsFieldNeed(strId:String, fieldNeed:String):Boolean {
+            if (fieldNeed != "enter" && fieldNeed != "engage")
+                fieldNeed = "beat";
+            return _stageSetMet([strId], fieldNeed);
+        }
+
+        /**
+         * Every stage on which classifyForStage(requirements, sid, fieldNeed) would return "specific", added to `out` as strId -> true.
+         * Returns true when some group with no per-stage token passes, i.e. the achievement is field-independent ("global") and can be done on any field that meets `fieldNeed`; the caller adds those fields.
+         * One pass per achievement instead of one classify call per stage: the map tinter needs this for all stages every logic change.
+         */
+        public function specificStagesFor(requirements:Array, fieldNeed:String, out:Object):Boolean {
+            if (requirements == null || requirements.length == 0)
+                return true;
+            if (out == null)
+                return false;
+            var anyGlobal:Boolean = false;
+            if (fieldNeed != "enter" && fieldNeed != "engage")
+                fieldNeed = "beat";
+            var groups:Array = (requirements[0] is Array) ? requirements : [requirements];
+            for each (var group:* in groups)
+            {
+                var andGroup:Array = group as Array;
+                if (andGroup == null)
+                    continue;
+                var gemNames:Array = [];
+                for each (var scanReq:* in andGroup)
+                {
+                    var gnc:String = _gemNameForToken(_trim(String(scanReq)));
+                    if (gnc != null) gemNames.push(gnc);
+                }
+                var jointGems:Boolean = gemNames.length >= 2;
+                var candidates:Array = null;
+                var hasStageToken:Boolean = false;
+                var nonStageOk:Boolean = true;
+                for each (var groupReq:* in andGroup)
+                {
+                    var rs:String = _trim(String(groupReq));
+                    if (jointGems && _gemNameForToken(rs) != null)
+                        continue;
+                    var stages:Array = _qualifyingStagesForToken(rs);
+                    if (stages == null)
+                    {
+                        if (!evaluateRequirement(rs))
+                        {
+                            nonStageOk = false;
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        hasStageToken = true;
+                        candidates = (candidates == null) ? stages.concat() : _intersectStages(candidates, stages);
+                    }
+                }
+                if (!nonStageOk)
+                    continue;
+                var sid:String;
+                if (jointGems)
+                {
+                    var pool:Array = candidates;
+                    if (pool == null)
+                    {
+                        pool = [];
+                        if (AV.serverData != null && AV.serverData.stageAvailableGems != null)
+                            for (var ps:String in AV.serverData.stageAvailableGems)
+                                pool.push(ps);
+                    }
+                    for each (sid in pool)
+                    {
+                        if (out[sid] !== true && _jointGemStageInLogic(gemNames, [sid]))
+                            out[sid] = true;
+                    }
+                    continue;
+                }
+                if (!hasStageToken)
+                {
+                    anyGlobal = true;
+                    continue;
+                }
+                if (candidates == null)
+                    continue;
+                for each (sid in candidates)
+                {
+                    if (out[sid] !== true && _stageSetMet([sid], fieldNeed))
+                        out[sid] = true;
+                }
+            }
+            return anyGlobal;
         }
 
         /** Count of stages currently in logic.  Used by the `fieldToken:N`
@@ -397,42 +490,55 @@ package tracker {
         private static const COLOR_REQ_MET:uint    = 0x66DD66;
         private static const COLOR_REQ_UNMET:uint  = 0xFF6666;
         private static const COLOR_REQ_HEADER:uint = 0xCCCCCC;
+        private static const COLOR_REQ_SKIP:uint   = 0x888888; // alternative not needed: another group is already met
 
         /**
-         * Every requirement of an achievement with its met state, as [text, color] tooltip lines.
-         * Per-stage tokens are judged by `fieldNeed` (enter = a qualifying field is open, engage = open + usable gems, beat = in logic), the same way _evaluateAndGroupBound binds them.
-         * Groups with 2+ per-stage tokens get an extra "same field" line for the binding itself. DNF groups are listed as "Requirements 1", "or Requirements 2", ... `fieldsBeaten:0` is omitted (no floor).
+         * Every requirement of an achievement with its met state, as [text, color] tooltip lines (green = met, red = still blocking, grey = an alternative group you don't need because another group is met).
+         * Per-stage tokens are judged by `fieldNeed` (enter = a qualifying field is open, engage = open + usable gems, beat = in logic), the same way _evaluateAndGroupBound binds them; the field condition itself is one short line per group (see _pushFieldLine).
+         * DNF groups are headed "Either" / "or" (green once that group is met). `fieldsBeaten:0` is omitted (no floor). No check/cross glyphs: the game font has neither, so colour carries the state.
          */
         public function getRequirementStatusLines(requirements:Array, fieldNeed:String = "beat"):Array {
             if (fieldNeed != "enter" && fieldNeed != "engage")
                 fieldNeed = "beat";
             if (_fieldEvaluator != null)
                 _fieldEvaluator.recompute();
-            var out:Array = [[_fieldNeedLabel(fieldNeed), COLOR_REQ_HEADER]];
+            var out:Array = [];
             if (requirements == null || requirements.length == 0)
             {
-                _pushNoStageLines(out, fieldNeed, 0);
+                _pushFieldLine(out, fieldNeed, 0, true, false);
                 return out;
             }
             var groups:Array = (requirements[0] is Array) ? requirements : [requirements];
             var multi:Boolean = groups.length > 1;
+            var groupOks:Array = [];
+            var anyOk:Boolean = false;
+            for (var oi:int = 0; oi < groups.length; oi++)
+            {
+                var okGroup:Array = groups[oi] as Array;
+                var ok:Boolean = okGroup != null && _evaluateAndGroupBound(okGroup, fieldNeed);
+                groupOks.push(ok);
+                if (ok)
+                    anyOk = true;
+            }
+            var headerShown:Boolean = false;
             for (var gi:int = 0; gi < groups.length; gi++)
             {
                 var andGroup:Array = groups[gi] as Array;
                 if (andGroup == null)
                     continue;
+                var skipped:Boolean = multi && anyOk && !groupOks[gi];
                 if (multi)
                 {
-                    var groupOk:Boolean = _evaluateAndGroupBound(andGroup, fieldNeed);
-                    out.push([(gi == 0 ? "Requirements " : "or Requirements ") + (gi + 1) + (groupOk ? " \u2713" : ""),
-                              groupOk ? COLOR_REQ_MET : COLOR_REQ_HEADER]);
+                    out.push([headerShown ? "or" : "Either",
+                              groupOks[gi] ? COLOR_REQ_MET : (skipped ? COLOR_REQ_SKIP : COLOR_REQ_HEADER)]);
+                    headerShown = true;
                 }
-                _pushGroupLines(out, andGroup, fieldNeed, multi ? "  " : "");
+                _pushGroupLines(out, andGroup, fieldNeed, skipped);
             }
             return out;
         }
 
-        private function _pushGroupLines(out:Array, andGroup:Array, fieldNeed:String, indent:String):void {
+        private function _pushGroupLines(out:Array, andGroup:Array, fieldNeed:String, skipped:Boolean):void {
             var gemCount:int = 0;
             for each (var scanReq:* in andGroup)
             {
@@ -441,7 +547,6 @@ package tracker {
             }
             var jointGems:Boolean = gemCount >= 2;
             var bound:Array = [];   // the per-stage tokens of this group, for the binding line
-            var shown:int = 0;
             for each (var tok:* in andGroup)
             {
                 var rs:String = _trim(String(tok));
@@ -475,22 +580,24 @@ package tracker {
                     desc = (rs == "mTrial" || rs == "mEndurance")
                         ? "Requires " + rs.substring(1) + " mode (not available in Archipelago)"
                         : rs;
-                out.push(_statusLine(indent + desc, met));
-                shown++;
+                out.push(_statusLine(desc, met, skipped));
             }
-            if (bound.length >= 2)
-                out.push(_statusLine(indent + "All of the above on the same field", _evaluateAndGroupBound(bound, fieldNeed)));
-            if (bound.length == 0)
-                _pushNoStageLines(out, fieldNeed, shown, indent);
+            _pushFieldLine(out, fieldNeed, bound.length,
+                           bound.length > 0 ? _evaluateAndGroupBound(bound, fieldNeed) : true, skipped);
         }
 
-        /** No per-stage token to bind to: ENGAGE still needs usable gems somewhere open; otherwise say there is nothing else when the group showed no lines. */
-        private function _pushNoStageLines(out:Array, fieldNeed:String, shown:int, indent:String = ""):void {
-            if (fieldNeed == "engage")
-                out.push(_statusLine(indent + "Usable gems on an open field",
-                                     _fieldEvaluator != null && _fieldEvaluator.anyEngageableStage()));
-            else if (shown == 0)
-                out.push(_statusLine(indent + "No other requirements", true));
+        /**
+         * The group's field condition as one short line, read together with the group's other lines: "An open field" / "An open field with gems" / "A field you can beat".
+         * With per-stage tokens (bound > 0) it is met when one field satisfies all of them plus the field need (the same-field binding). Without any, ENGAGE needs usable gems on some open field; ENTER / BEAT need nothing more (the starter field always qualifies), so the line is always met. Always shown, so every group states its field condition.
+         */
+        private function _pushFieldLine(out:Array, fieldNeed:String, bound:int, boundMet:Boolean, skipped:Boolean):void {
+            var text:String = (fieldNeed == "engage") ? "An open field with gems"
+                            : (fieldNeed == "enter")  ? "An open field"
+                            : "A field you can beat";
+            var met:Boolean = boundMet;
+            if (bound == 0)
+                met = (fieldNeed != "engage") || (_fieldEvaluator != null && _fieldEvaluator.anyEngageableStage());
+            out.push(_statusLine(text, met, skipped));
         }
 
         /** True iff some stage in `stages` satisfies `fieldNeed` (mirrors the candidate loop in _evaluateAndGroupBound). */
@@ -511,16 +618,8 @@ package tracker {
             return false;
         }
 
-        private static function _fieldNeedLabel(fieldNeed:String):String {
-            if (fieldNeed == "enter")
-                return "Needs a field you can enter";
-            if (fieldNeed == "engage")
-                return "Needs a field you can enter with usable gems";
-            return "Needs a field you can beat";
-        }
-
-        private static function _statusLine(text:String, met:Boolean):Array {
-            return [(met ? "\u2713 " : "\u00D7 ") + text, met ? COLOR_REQ_MET : COLOR_REQ_UNMET];
+        private static function _statusLine(text:String, met:Boolean, skipped:Boolean = false):Array {
+            return [text, skipped ? COLOR_REQ_SKIP : (met ? COLOR_REQ_MET : COLOR_REQ_UNMET)];
         }
 
         /** Returns a human-readable label for a single requirement string. */

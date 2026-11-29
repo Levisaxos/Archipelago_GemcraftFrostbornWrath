@@ -41,7 +41,7 @@
       "game_id": 412,
       "description": "Activate a shrine while raining.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eShrine:1",
         "wRain",
@@ -54,7 +54,7 @@
       "game_id": 263,
       "description": "Activate a shrine.",
       "required_effort": "Trivial",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eShrine:1",
         "fieldsBeaten:0"
@@ -66,7 +66,7 @@
       "game_id": 264,
       "description": "Activate shrines a total of 4 times.",
       "required_effort": "Minor",
-      "field_need": "beat",
+      "field_need": "engage",
       "requirements": [
         "eShrine",
         "minWave:30",
@@ -79,7 +79,7 @@
       "game_id": 265,
       "description": "Activate shrines a total of 12 times.",
       "required_effort": "Minor",
-      "field_need": "beat",
+      "field_need": "engage",
       "requirements": [
         [
           "eShrine:2",
@@ -105,7 +105,7 @@
       "game_id": 267,
       "description": "Activate the same shrine 5 times.",
       "required_effort": "Minor",
-      "field_need": "beat",
+      "field_need": "engage",
       "requirements": [
         "eShrine",
         "minWave:40",
@@ -501,8 +501,14 @@
       "required_effort": "Minor",
       "field_need": "enter",
       "requirements": [
-        "eTower",
-        "fieldsBeaten:15"
+        [
+          "eTower",
+          "fieldsBeaten:15"
+        ],
+        [
+          "minWave:50",
+          "fieldsBeaten:0"
+        ]
       ],
       "details": "Build 15 towers in one battle."
     },
@@ -1223,7 +1229,7 @@
       "game_id": 85,
       "description": "Demolish one of your structures.",
       "required_effort": "Trivial",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "fieldsBeaten:0"
       ],
@@ -3077,7 +3083,7 @@
       "game_id": 480,
       "description": "Have no gems when wave 20 starts.",
       "required_effort": "Minor",
-      "field_need": "beat",
+      "field_need": "enter",
       "requirements": [
         "minWave:20",
         "fieldsBeaten:0"
@@ -3160,7 +3166,7 @@
       "game_id": 97,
       "description": "Have 15 or more beacons standing at the end of the battle.",
       "required_effort": "Minor",
-      "field_need": "beat",
+      "field_need": "enter",
       "requirements": [
         [
           "tDarkMasonry",
@@ -3411,7 +3417,7 @@
       "game_id": 269,
       "description": "Hit 15 frozen monsters with shrines.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sFreeze",
         "eShrine",
@@ -3423,7 +3429,7 @@
       "game_id": 270,
       "description": "Hit 75 frozen monsters with shrines.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sFreeze",
         "eShrine",
@@ -3435,7 +3441,7 @@
       "game_id": 273,
       "description": "Hit 225 frozen monsters with shrines.",
       "required_effort": "Major",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sFreeze",
         "eShrine",
@@ -3449,7 +3455,7 @@
       "game_id": 329,
       "description": "Hit 475 frozen monsters with shrines.",
       "required_effort": "Extreme",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sFreeze",
         "eShrine",
@@ -3463,7 +3469,7 @@
       "game_id": 562,
       "description": "Hit the same monster 2 times with shrines.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eShrine",
         "fieldsBeaten:0"
@@ -3495,7 +3501,7 @@
       "game_id": 271,
       "description": "Hit 150 whited out monsters with shrines.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sWhiteout",
         "eShrine",
@@ -5163,7 +5169,7 @@
       "game_id": 251,
       "description": "Reach -8% decreased banishment cost with your orb.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "fieldsBeaten:0"
       ],
@@ -5174,11 +5180,11 @@
       "game_id": 252,
       "description": "Reach -12% decreased banishment cost with your orb.",
       "required_effort": "Major",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sAmplifiers",
         "sOrbOfPresence",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Desperate Clash": {
@@ -5186,11 +5192,11 @@
       "game_id": 253,
       "description": "Reach -16% decreased banishment cost with your orb.",
       "required_effort": "Extreme",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sAmplifiers",
         "sOrbOfPresence",
-        "fieldsBeaten:0"
+        "fieldsBeaten:40"
       ]
     },
     "Insane Investment": {
@@ -5198,11 +5204,11 @@
       "game_id": 279,
       "description": "Reach -20% decreased banishment cost with your orb.",
       "required_effort": "Extreme",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "sAmplifiers",
         "sOrbOfPresence",
-        "fieldsBeaten:0"
+        "fieldsBeaten:50"
       ],
       "details": "Reach -20% banishment cost on the orb."
     },
@@ -5832,7 +5838,7 @@
       "game_id": 6,
       "description": "Reach 10 battles won.",
       "required_effort": "Trivial",
-      "field_need": "enter",
+      "field_need": "beat",
       "requirements": [
         "fieldsBeaten:0"
       ],
@@ -5843,7 +5849,7 @@
       "game_id": 7,
       "description": "Reach 50 battles won.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "beat",
       "requirements": [
         "fieldsBeaten:10"
       ]
@@ -5853,7 +5859,7 @@
       "game_id": 8,
       "description": "Reach 200 battles won.",
       "required_effort": "Major",
-      "field_need": "enter",
+      "field_need": "beat",
       "requirements": [
         "fieldsBeaten:40"
       ]
@@ -5863,7 +5869,7 @@
       "game_id": 9,
       "description": "Reach 500 battles won.",
       "required_effort": "Extreme",
-      "field_need": "enter",
+      "field_need": "beat",
       "requirements": [
         "fieldsBeaten:75"
       ],
@@ -7256,7 +7262,7 @@
       "game_id": 624,
       "description": "Go Igniculus and Light Ray (All)+++!",
       "required_effort": "Trivial",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "fieldsBeaten:0"
       ],

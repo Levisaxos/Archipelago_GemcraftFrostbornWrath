@@ -3,6 +3,7 @@ package ui {
     import flash.display.BitmapData;
     import flash.display.Shape;
     import flash.display.Sprite;
+    import flash.events.MouseEvent;
     import flash.geom.Matrix;
     import flash.geom.Point;
     import flash.geom.Rectangle;
@@ -63,6 +64,10 @@ package ui {
         private static const PANEL_H:int         = 388; // max height; clamps the anchor + sizes the hover hit-test
         // Padding below the hover-detail text before the frame's bottom edge.
         private static const BOTTOM_PAD:int      = 14;
+        // Max height of the hover-detail text before it becomes a scroll box
+        // (mouse wheel), plus the height of the "scroll for more" hint under it.
+        private static const MAX_DETAIL_H:int    = 260;
+        private static const HINT_H:int         = 18;
 
         // Native minimap is 240x152; show it at 0.72 scale.
         private static const MAP_SCALE:Number    = 0.72;
@@ -109,6 +114,11 @@ package ui {
         // Y where the hover-detail text starts, and the current drawn frame height.
         private var _hoverY:Number = 0;
         private var _curPanelH:int = 0;
+        // Bottom (panel-local y) of the checks/icon row. Below it the detail
+        // text is sticky: moving the cursor down into it keeps it shown.
+        private var _rowBottom:Number = 0;
+        // Muted hint under a detail text that overflows MAX_DETAIL_H.
+        private var _hintTf:TextField;
 
         public function IconTooltipPreview(evaluator:FieldLogicEvaluator,
                                            achEval:AchievementLogicEvaluator) {
@@ -124,6 +134,10 @@ package ui {
             mouseEnabled  = true;
             mouseChildren = false;
             visible = false;
+            // Scrolls an overflowing detail list. The panel is the event target
+            // (mouseChildren false), so stopping propagation here keeps the
+            // map's own wheel handler on GV.main (ehWheelMap) from zooming.
+            addEventListener(MouseEvent.MOUSE_WHEEL, onWheel, false, 0, true);
         }
 
         // -----------------------------------------------------------------------
@@ -261,6 +275,7 @@ package ui {
          *  detach so nothing lingers into a standalone session. */
         public function dispose():void {
             hide();
+            removeEventListener(MouseEvent.MOUSE_WHEEL, onWheel);
             if (this.parent != null)
                 this.parent.removeChild(this);
         }
@@ -491,20 +506,21 @@ package ui {
             if (showS) { items.push(makeOrb(sColor, 30, "S")); htmls.push(sHtml); }
 
             // Achievement count box ("A:N") + its hover list. N = achievements
-            // obtainable by playing THIS field (specific + globals). Colour:
-            // grey when none, green when the field is clearable, red when it
-            // isn't (globals still listed, but you can't earn them here yet).
+            // that can be earned on THIS field right now (specific + globals),
+            // each judged by its own field_need, so an "enter" achievement
+            // counts on a field you can't beat yet and an "engage" one needs
+            // usable gems here. Colour: grey when none, green otherwise.
             var fa:Object = (_achEval != null) ? _achEval.getFieldAchievements(strId) : null;
             var spec:Array = (fa != null) ? (fa.specific as Array) : [];
             var glob:Array = (fa != null) ? (fa.global as Array) : [];
             var achTotal:int = spec.length + glob.length;
-            var clearable:Boolean = (_evaluator != null) && _evaluator.canCompleteStage(strId);
-            var aColor:uint = (achTotal == 0) ? COL_GREY : (clearable ? COL_GREEN : COL_RED);
+            var aColor:uint = (achTotal == 0) ? COL_GREY : COL_GREEN;
             var aLabel:String = "A:" + achTotal;
             items.push(makeCountBox(aColor, 24 + aLabel.length * 8, 30, aLabel));
-            htmls.push(achievementsHtml(spec, glob, clearable, achTotal));
+            htmls.push(achievementsHtml(spec, glob, achTotal));
 
             addRow(items, cy, 24);
+            _rowBottom = cy + 30;
 
             // Record hotspots (panel-local rects) so updateHover() maps the
             // cursor to the right detail html.
@@ -526,6 +542,13 @@ package ui {
             _hoverTf.htmlText = "";
             _hoverShown = "";
             addChild(_hoverTf);
+            _hintTf = makeTf(11);
+            _hintTf.width = PANEL_W;
+            _hintTf.height = HINT_H;
+            _hintTf.textColor = COL_MUTED;
+            _hintTf.text = "Scroll for more";
+            _hintTf.visible = false;
+            addChild(_hintTf);
 
             // Frame last, behind everything, at the base (no-detail) height.
             _curPanelH = int(_hoverY + BOTTOM_PAD);
@@ -535,7 +558,7 @@ package ui {
         /** Heading (bold) over a body line, both in the given state colour. */
         private function entryHtml(title:String, body:String, color:uint):String {
             var hex:String = toHex(color);
-            return "<font color='" + hex + "'><b>" + esc(title) + "</b></font><br>"
+            return "<font color='" + toHex(COL_TITLE) + "'><b>" + esc(title) + "</b></font><br>"
                  + "<font color='" + hex + "'>" + esc(body) + "</font>";
         }
 
@@ -558,7 +581,7 @@ package ui {
          *  Below it: "In Logic", or the beat-N-fields text while the stage itself can't be cleared yet, so a held key and a WL block are both visible at once. */
         private function stashHtml(strId:String, done:Boolean, inLogic:Boolean, color:uint):String {
             var hex:String = toHex(color);
-            var html:String = "<font color='" + hex + "'><b>Stash</b></font>";
+            var html:String = "<font color='" + toHex(COL_TITLE) + "'><b>Stash</b></font>";
             if (done)
                 return html + "<br><font color='" + hex + "'>Completed</font>";
             var haveKey:Boolean = AV.sessionData != null && AV.sessionData.isStashUnlocked(strId);
@@ -768,32 +791,28 @@ package ui {
         }
 
         /**
-         * Hover list for the "A:N" box. Shows up to 3 achievements doable on
-         * this field (name heading + description body), then an "And x more"
-         * line covering the overflow and every global. Field-specific
-         * achievements lead; only when there are none do we fall back to
-         * showing globals. Entry colour is green on a clearable field, red on
-         * one that isn't yet (you can't earn them here). Completed achievements
-         * are already excluded upstream, so never appear.
+         * Hover list for the "A:N" box: EVERY achievement earnable on this
+         * field now (name heading + description body), field-specific ones
+         * first, then field-independent ones. getFieldAchievements filters out
+         * the rest, so all are green. A long list becomes a scroll box (see
+         * updateHover / onWheel). Completed achievements are already excluded
+         * upstream, so never appear.
          */
-        private function achievementsHtml(spec:Array, glob:Array,
-                                          clearable:Boolean, total:int):String {
+        private function achievementsHtml(spec:Array, glob:Array, total:int):String {
             if (total <= 0)
                 return "<font color='" + toHex(COL_MUTED) + "'>No achievements available here</font>";
-            var entryColor:uint = clearable ? COL_GREEN : COL_RED;
-            var shown:Array = (spec.length > 0) ? spec : glob;
-            var shownCount:int = Math.min(3, shown.length);
             var parts:Array = [];
-            for (var i:int = 0; i < shownCount; i++) {
-                var a:Object = shown[i];
+            for each (var a:Object in spec.concat(glob)) {
                 var desc:String = (a.description != null) ? String(a.description) : "";
-                parts.push(entryHtml(String(a.name), desc, entryColor));
+                parts.push("<font color='" + toHex(COL_TITLE) + "'><b>" + esc(String(a.name)) + "</b></font><br>"
+                         + "<font color='" + toHex(COL_GREEN) + "'>" + esc(desc) + "</font>");
             }
-            var more:int = total - shownCount;
-            if (more > 0)
-                parts.push("<font color='" + toHex(COL_MUTED) + "'>And " + more + " more</font>");
-            return parts.join("<br>");
+            return parts.join("<br>" + ENTRY_DIVIDER + "<br>");
         }
+
+        /** Thin muted rule between hover-list entries. htmlText has no <hr> and the list scrolls inside one TextField, so the rule is text rather than a drawn Shape. */
+        private static const ENTRY_DIVIDER:String =
+            "<font size='8' color='#5A5240'>————————————</font>";
 
         /** Escape text for use inside htmlText. */
         private function esc(s:String):String {
@@ -801,25 +820,61 @@ package ui {
             return s.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;");
         }
 
-        /** Per-frame: show the hovered icon's detail html, growing the frame to fit. */
+        /**
+         * Per-frame: show the hovered icon's detail html, growing the frame to fit.
+         * Sticky: once a detail is shown, moving the cursor down off the icon row
+         * into the detail area (still on the panel) keeps it, so a long list can
+         * be read and scrolled. Text taller than the space left (MAX_DETAIL_H, or
+         * less near the screen bottom) is clipped to a wheel-scrolled box.
+         */
         private function updateHover():void {
             if (_hoverTf == null) return;
             var lx:Number = Number(GV.main.mouseX) - _anchorX;
             var ly:Number = Number(GV.main.mouseY) - _anchorY;
             var html:String = "";
+            var hit:Boolean = false;
             for each (var h:Object in _hotspots) {
                 if (lx >= h.x && lx <= h.x + h.w && ly >= h.y && ly <= h.y + h.h) {
                     html = String(h.html);
+                    hit = true;
                     break;
                 }
             }
+            if (!hit && _hoverShown.length > 0 && ly > _rowBottom && isMouseOverPanel())
+                return;
             if (html == _hoverShown) return;
             _hoverShown = html;
+            _hoverTf.autoSize = TextFieldAutoSize.LEFT;
             _hoverTf.htmlText = html;
+            _hoverTf.scrollV = 1;
 
+            var bodyH:Number = 0;
+            _hintTf.visible = false;
+            if (html.length > 0) {
+                bodyH = _hoverTf.height;
+                var room:Number = 1080 - 10 - _anchorY - _hoverY - BOTTOM_PAD - HINT_H;
+                var maxH:Number = Math.max(80, Math.min(MAX_DETAIL_H, room));
+                if (bodyH > maxH) {
+                    _hoverTf.autoSize = TextFieldAutoSize.NONE;
+                    _hoverTf.height = maxH;
+                    _hintTf.y = _hoverY + maxH + 2;
+                    _hintTf.visible = true;
+                    bodyH = maxH + HINT_H;
+                }
+            }
             // Grow/shrink the frame downward to fit (top fixed).
-            var bodyH:Number = (html.length == 0) ? 0 : _hoverTf.height;
             setPanelFrame(int(_hoverY + bodyH + BOTTOM_PAD));
+        }
+
+        /** Mouse wheel over the panel: scroll an overflowing detail list. */
+        private function onWheel(e:MouseEvent):void {
+            if (!visible || _hoverTf == null || _hoverTf.maxScrollV <= 1)
+                return;
+            var step:int = (e.delta > 0) ? -3 : 3;
+            _hoverTf.scrollV = Math.max(1, Math.min(_hoverTf.maxScrollV, _hoverTf.scrollV + step));
+            if (_hintTf != null)
+                _hintTf.visible = _hoverTf.scrollV < _hoverTf.maxScrollV;
+            e.stopPropagation();
         }
 
         /** Redraw the background frame at height h (cosmetic; hit-test uses PANEL_H). */

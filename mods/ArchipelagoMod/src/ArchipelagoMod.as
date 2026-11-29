@@ -406,7 +406,7 @@ package {
                 // their gameIds so the level-end drop screen renders an icon.
                 _achievementUnlocker.onAchievementSkipped = _onExcludedAchievementUnlocked;
 
-                _stageTinter = new StageTinter(_logger, MOD_NAME, _connectionManager, _fieldLogicEvaluator);
+                _stageTinter = new StageTinter(_logger, MOD_NAME, _connectionManager, _fieldLogicEvaluator, _achievementLogicEvaluator);
                 _iconTooltipPreview = new IconTooltipPreview(_fieldLogicEvaluator, _achievementLogicEvaluator);
                 _skillsTooltipOverlay = new SkillsTooltipOverlay(_logger, MOD_NAME, _achievementUnlocker);
                 _skillTypeTooltipOverlay = new SkillTypeTooltipOverlay(_logger, MOD_NAME);

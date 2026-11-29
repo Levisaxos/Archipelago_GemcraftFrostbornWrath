@@ -130,3 +130,19 @@ class TestFieldTokenPlacementMultiworld(unittest.TestCase):
         for loc in mw.get_locations():
             if loc.item and loc.item.code is not None and is_field_token_name(loc.item.name):
                 self.assertNotEqual(loc.item.player, loc.player, f"{loc.item} stayed home at {loc}")
+
+
+class TestEnterAchievementTokenOnly(GCFWTestBase):
+    """A `field_need: "enter"` achievement needs only the qualifying field's token, not its vanilla parent chain (the mod lets you play any field whose token you hold)."""
+    options = {"field_token_granularity": "per_stage"}
+
+    def test_restless_via_t5_token_alone(self) -> None:
+        from ..rulesdata_levels import level_requirements as LEVEL_DATA
+        # Premise: no starting field already qualifies for minWave:35.
+        for sid in self.world.start_sids:
+            self.assertLess(LEVEL_DATA[sid].get("WaveCount", 0), 35, f"starter {sid} already has 35+ waves")
+        restless = "Achievement: Restless"
+        self.assertFalse(self.can_reach_location(restless), "Restless reachable with no 35+ wave field token")
+        self.collect_by_name("T5 Field Token")
+        self.assertTrue(self.can_reach_location(restless), "Restless not reachable with the T5 token (enter must ignore the T3 parent gate)")
+        self.assertFalse(self.can_reach_location("Complete T5 - Journey"), "T5 beatable without its parent chain")

@@ -224,7 +224,7 @@ package patch {
                     }
                     statusColor = 0xAAAAAA;
                 } else if (isInLogic) {
-                    statusText  = "In logic \u2713";
+                    statusText  = "In logic";
                     statusColor = 0x44FF44;
                 } else {
                     statusText  = "Not yet in logic";

@@ -221,10 +221,9 @@ package tracker {
         // Public queries
 
         /**
-         * True iff the stage is OPEN in logic: a free/starter stage, or its field
-         * token is held AND its vanilla parent is in logic. Weaker than
-         * isStageInLogic: no WIZLOCK skill gate, no gem pouch, no requirements.
-         * Mirrors the apworld's `_can_enter_stage_cached` (token + parent gate).
+         * True iff the stage can be entered: a free/starter stage, or its field token is held.
+         * No vanilla parent gate (the mod lets you play any field whose token you hold), no WIZLOCK skill gate, no gem pouch, no requirements.
+         * Mirrors the apworld's `_can_enter_stage_cached` (token only).
          * Backs `field_need: "enter"` / `"engage"` achievements.
          */
         public function isStageEnterable(strId:String):Boolean {
@@ -233,13 +232,7 @@ package tracker {
             if (AV.sessionData == null)
                 return false;
             var tokens:Object = AV.sessionData.tokensByStrId;
-            if (tokens == null || tokens[strId] != true)
-                return false;
-            var parent:String = _fieldParent(strId);
-            if (parent == null)
-                return true;
-            recompute();
-            return _inLogicByStrId[parent] == true;
+            return tokens != null && tokens[strId] == true;
         }
 
         /**

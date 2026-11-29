@@ -17,11 +17,15 @@ package tracker {
      *
      * Per-stage state (aggregate across the 3 AP locations on the stage):
      *
-     *   all checks done                          → leave to game (vanilla "done" light)
+     * "Achievements here" = some missing, in-logic achievement can be earned on this stage now, i.e. the field popup's A:N list is non-empty (AchievementLogicEvaluator.getStagesWithAchievements: field-specific ones on their fields, field-independent ones on every field meeting their field_need, so an "enter" achievement counts on a field you can enter but not beat yet).
+     *
+     *   all checks done, beaten, nothing here    → leave to game (vanilla "done" light)
+     *   all checks done, beaten, achievements    → purple ("beaten, achievements left")
      *   every missing check reachable            → green ("everything left is doable")
-     *   some reachable, some not                 → yellow ("partial — some still blocked")
-     *   none reachable, stage still playable     → purple ("grind achievements here")
-     *   none reachable, stage locked             → red
+     *   some reachable, some not                 → yellow ("something can be done")
+     *   none reachable, stage still beatable     → purple ("beaten, nothing reachable but grind")
+     *   none reachable, not beatable, achievements → yellow (achievements doable here)
+     *   none reachable, nothing here             → red ("nothing can be done")
      *
      * Must be called every selector frame because adjustFieldTokens() will
      * gotoAndStop() the lights back to their blank frame, wiping our state.
@@ -32,7 +36,7 @@ package tracker {
         private static const STATE_GREEN:int   = 1;
         private static const STATE_RED:int     = 2;
         private static const STATE_YELLOW:int  = 3;
-        private static const STATE_PURPLE:int  = 4; // no AP checks reachable, but stage still playable for achievements
+        private static const STATE_PURPLE:int  = 4; // beaten / beatable, no AP check reachable, still worth playing (achievements)
 
         // Wizard-stash pip (wizStashMarker) state. Pip color is independent of
         // the main light state: it tracks the stash check specifically.
@@ -58,16 +62,19 @@ package tracker {
         private var _modName:String;
         private var _cm:ConnectionManager;
         private var _evaluator:FieldLogicEvaluator;
+        private var _achEval:AchievementLogicEvaluator;
 
         private var _enabled:Boolean = true;
         private var _loggedError:Boolean = false;
 
         public function StageTinter(logger:Logger, modName:String,
-                                    cm:ConnectionManager, evaluator:FieldLogicEvaluator) {
+                                    cm:ConnectionManager, evaluator:FieldLogicEvaluator,
+                                    achEval:AchievementLogicEvaluator = null) {
             _logger    = logger;
             _modName   = modName;
             _cm        = cm;
             _evaluator = evaluator;
+            _achEval   = achEval;
         }
 
         public function set enabled(v:Boolean):void { _enabled = v; }
@@ -129,6 +136,8 @@ package tracker {
 
                 var missing:Object = AV.saveData.missingLocations;
                 var locIds:Object  = ConnectionManager.stageLocIds;
+                // Cached in the evaluator until the next logic change, so this is a lookup per frame.
+                var achStages:Object = (_achEval != null) ? _achEval.getStagesWithAchievements() : null;
 
                 for (var i:int = 0; i < cnt.numChildren; i++) {
                     var tok:* = cnt.getChildAt(i);
@@ -158,6 +167,8 @@ package tracker {
                     if (journeyReachable) reachableCount++;
                     if (stashReachable)   reachableCount++;
 
+                    var achHere:Boolean = achStages != null && achStages[strId] === true;
+
                     var desired:int;
                     if (missingCount == 0) {
                         // No AP checks left on this stage. Vanilla draws a
@@ -173,17 +184,20 @@ package tracker {
                             && meta.id < GV.ppd.stageHighestXpsJourney.length
                             && GV.ppd.stageHighestXpsJourney[meta.id].g() > 0;
                         if (beaten) {
-                            desired = STATE_NONE;
+                            desired = achHere ? STATE_PURPLE : STATE_NONE;
+                        } else if (_evaluator.canCompleteStage(strId)) {
+                            desired = STATE_GREEN;
                         } else {
-                            desired = _evaluator.canCompleteStage(strId)
-                                ? STATE_GREEN : STATE_RED;
+                            desired = achHere ? STATE_YELLOW : STATE_RED;
                         }
                     } else if (reachableCount == 0) {
-                        // No missing check is reachable. If the stage is still
-                        // playable we mark it purple (achievements grind);
-                        // otherwise red (fully locked).
-                        desired = _evaluator.canCompleteStage(strId)
-                            ? STATE_PURPLE : STATE_RED;
+                        // No missing check is reachable. Beatable → purple
+                        // (play it for achievements); not beatable but an
+                        // achievement is doable here → yellow; else red.
+                        if (_evaluator.canCompleteStage(strId))
+                            desired = STATE_PURPLE;
+                        else
+                            desired = achHere ? STATE_YELLOW : STATE_RED;
                     } else if (reachableCount == missingCount) {
                         // Every missing check is reachable.
                         desired = STATE_GREEN;
