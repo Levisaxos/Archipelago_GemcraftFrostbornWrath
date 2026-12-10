@@ -800,8 +800,31 @@ package {
         // Grant skills and traits with debugGrantItem(700+id / 800+id), which
         // goes through grantItem and does the whole job.
 
-        public function unlockStage(stageStrId:String):void { _stageUnlocker.unlockStage(stageStrId); }
-        public function lockStage(stageStrId:String):void { _stageUnlocker.lockStage(stageStrId); }
+        /** Debug-menu Stages tab. StageUnlocker only writes GV.ppd, so the field token has to be recorded too, or the field opens on the map but logic keeps it (and its stash) out. */
+        public function unlockStage(stageStrId:String):void {
+            _stageUnlocker.unlockStage(stageStrId);
+            if (AV.sessionData != null)
+                AV.sessionData.markFieldTokenHeld(stageStrId);
+            _markLogicDirty();
+        }
+
+        /** Debug-menu Stages tab, mirror of unlockStage. */
+        public function lockStage(stageStrId:String):void {
+            _stageUnlocker.lockStage(stageStrId);
+            if (AV.sessionData != null)
+                AV.sessionData.clearFieldTokenHeld(stageStrId);
+            _markLogicDirty();
+        }
+
+        private function _markLogicDirty():void {
+            if (_fieldLogicEvaluator != null)
+                _fieldLogicEvaluator.markDirty();
+            if (_achievementLogicEvaluator != null)
+                _achievementLogicEvaluator.markDirty();
+            if (_achPanelPatcher != null)
+                _achPanelPatcher.markDotsDirty();
+        }
+
         public function isStageUnlocked(stageStrId:String):Boolean { return _stageUnlocker.isStageUnlocked(stageStrId); }
 
         /**

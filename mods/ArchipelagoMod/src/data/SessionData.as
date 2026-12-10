@@ -159,6 +159,12 @@ package data {
             if (strId != null) tokensByStrId[strId] = true;
         }
 
+        /** Forget a stage's field token. Debug-menu re-lock only; real AP items are never taken back. */
+        public function clearFieldTokenHeld(strId:String):void {
+            if (strId != null)
+                delete tokensByStrId[strId];
+        }
+
         /** True if the player has received the Wizard Stash unlock item for this stage. */
         public function isStashUnlocked(strId:String):Boolean {
             return unlockedStashesByStrId[strId] == true;
