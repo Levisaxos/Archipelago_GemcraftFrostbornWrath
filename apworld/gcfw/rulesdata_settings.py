@@ -112,6 +112,40 @@ skill_groups = {
 # Stages the player always begins with (the W tile). Required wizard level 0.
 starter_stages = ["W1", "W2", "W3", "W4"]
 
+# Per-tile fields-beaten floor: a field on tile X is only in logic to BEAT (and its "engage" achievements only in logic) once at least tile_fields_beaten[X] fields are beaten in logic.
+# "enter" achievements are NOT gated by this (they keep their own fieldsBeaten:N).
+# The starter group (start stage + free tile mates) is always exempt.
+# Values = 100% of the tile's lowest vanilla depth (vanilla_tree.json), i.e. the fewest fields vanilla lets you beat before the tile opens.
+# Hand-tunable; a missing tile means no floor.
+tile_fields_beaten = {
+    "W": 0,
+    "S": 4,
+    "V": 7,
+    "R": 10,
+    "Q": 12,
+    "T": 16,
+    "N": 19,
+    "O": 19,
+    "U": 20,
+    "P": 22,
+    "Y": 23,
+    "L": 25,
+    "X": 27,
+    "Z": 27,
+    "H": 29,
+    "K": 29,
+    "E": 33,
+    "G": 33,
+    "J": 34,
+    "M": 35,
+    "F": 36,
+    "B": 37,
+    "D": 37,
+    "I": 37,
+    "C": 40,
+    "A": 44,
+}
+
 # NEW MODEL: difficulty no longer scales the averages. Logic/gating uses a single
 # baseline = the RAW wave-sim XP per field (`minxp` in difficulty_gates.json), the
 # same on every difficulty. Difficulty is instead a multiplier on the player's

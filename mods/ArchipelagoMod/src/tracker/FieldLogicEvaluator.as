@@ -20,6 +20,7 @@ package tracker {
      *     1. Its own field token is held (tokensByStrId; granularity resolved on grant).
      *     2. WIZLOCK gate (stageSkills[sid]) is met. In current data that is only `gemPouch:<prefix>` on every stage.
      *     3. Vanilla parent gate: fieldParents[sid] (if any) is itself in logic (recursive, so the whole vanilla ancestor chain holds). fieldParents ships empty under progressive field tokens.
+     *     3.5 Fields-beaten floor: at least fieldBeatenFloors[sid] fields are in logic (per-tile, applies under every token granularity). recompute() iterates to a fixpoint since the count depends on the in-logic set.
      *     4. stageRequirements[sid] (DNF) passes. In current data only L5 (sBeam/sBolt/sBarrage/sFreeze) and P5 (sTraps); any Field_<sid> entry recurses and is skipped under progressive field tokens.
      * The derived wizard level is no longer a gate (display only, see derivedWizardLevel).
      */
@@ -53,6 +54,9 @@ package tracker {
         // requirement routing back through LogicEvaluator) returns immediately
         // and reads the in-progress _inLogicByStrId rather than corrupting it.
         private var _computing:Boolean = false;
+        // Fields-in-logic count the CURRENT recompute pass checks floors
+        // against (fixed for the pass, so memoisation stays valid).
+        private var _floorCount:int = 0;
         private var _levelStats:Object = {};  // strId -> {GiantMaxHP, ReaverMaxHP, ...}
         private var _stageElements:Object = {};  // strId -> Array<String>
         private var _stageMonsters:Object = {};  // strId -> Array<String>
@@ -241,6 +245,11 @@ package tracker {
          * Mirrors the apworld's per-stage `pouch_ok`.
          */
         public function isStagePouchUsable(strId:String):Boolean {
+            // ENGAGE also needs the stage's fields-beaten floor (the apworld
+            // folds it into the same per-stage pouch rule). Enter is ungated.
+            var floor:int = fieldBeatenFloor(strId);
+            if (floor > 0 && countFieldsInLogic() < floor)
+                return false;
             if (_pouchMode() == 0)
                 return true;
             if (_freeStages[strId] == true)
@@ -1068,19 +1077,37 @@ package tracker {
             if (_computing) return;
             _computing = true;
 
-            _inLogicByStrId = {};
-
-            // HARD + parent gate: token + WIZLOCK + vanilla parent + prereq
-            // chain, recursive + memoised into _inLogicByStrId (see
-            // _stageReachable). Free stages short-circuit true.
-            if (GV.stageCollection != null && GV.stageCollection.stageMetas != null) {
-                for each (var meta:* in GV.stageCollection.stageMetas) {
-                    if (meta != null && meta.strId != null)
-                        _stageReachable(String(meta.strId));
+            // HARD + parent gate + floor: token + WIZLOCK + vanilla parent +
+            // fields-beaten floor + prereq chain, recursive + memoised into
+            // _inLogicByStrId (see _stageReachable). Free stages short-circuit
+            // true. The floor depends on how many fields are in logic, so
+            // repeat passes with the previous pass's count until it stops
+            // growing (monotone; mirrors the apworld's Cleared-event sweep).
+            // Without any floors one pass is exact.
+            var hasFloors:Boolean = _hasFloors();
+            _floorCount = 0;
+            var guard:int = 0;
+            while (true) {
+                _inLogicByStrId = {};
+                if (GV.stageCollection != null && GV.stageCollection.stageMetas != null) {
+                    for each (var meta:* in GV.stageCollection.stageMetas) {
+                        if (meta != null && meta.strId != null)
+                            _stageReachable(String(meta.strId));
+                    }
                 }
+                for (var freeSid:String in _freeStages)
+                    _inLogicByStrId[freeSid] = true;
+                if (!hasFloors)
+                    break;
+                var n:int = 0;
+                for (var cSid:String in _inLogicByStrId) {
+                    if (_inLogicByStrId[cSid] === true)
+                        n++;
+                }
+                if (n <= _floorCount || ++guard > 200)
+                    break;
+                _floorCount = n;
             }
-            for (var freeSid:String in _freeStages)
-                _inLogicByStrId[freeSid] = true;
 
             _derivedWl = _deriveWlFromInLogic();
             _computing = false;
@@ -1129,6 +1156,11 @@ package tracker {
             // _STAGE_CLEAR_RULES.
             var parent:String = _fieldParent(strId);
             if (parent != null && !_stageReachable(parent))
+                return false;
+            // Clause 3.5: per-tile fields-beaten floor, against this pass's
+            // count (see recompute). Mirrors the apworld folding
+            // `_fields_beaten >= N` into the entrance / _STAGE_CLEAR_RULES.
+            if (fieldBeatenFloor(strId) > _floorCount)
                 return false;
             var ok:Boolean = _requirementsGateMet(strId);
             _inLogicByStrId[strId] = ok;
@@ -1340,6 +1372,30 @@ package tracker {
                 if (!AV.sessionData.hasItem(700 + idx)) return false;
             }
             return true;
+        }
+
+        /** Fields-beaten floor for a stage from slot_data field_beaten_floors (0 = none: starter group, ungated tile, or pre-Connected). */
+        public function fieldBeatenFloor(strId:String):int {
+            if (AV.serverData == null || AV.serverData.serverOptions == null)
+                return 0;
+            var floors:Object = AV.serverData.serverOptions.fieldBeatenFloors;
+            if (floors == null || strId == null)
+                return 0;
+            var v:* = floors[strId];
+            return (v != null) ? int(v) : 0;
+        }
+
+        private function _hasFloors():Boolean {
+            if (AV.serverData == null || AV.serverData.serverOptions == null)
+                return false;
+            var floors:Object = AV.serverData.serverOptions.fieldBeatenFloors;
+            if (floors == null)
+                return false;
+            for (var k:String in floors) {
+                if (int(floors[k]) > 0)
+                    return true;
+            }
+            return false;
         }
 
         // Vanilla parent of a stage: the field that must be in logic before it

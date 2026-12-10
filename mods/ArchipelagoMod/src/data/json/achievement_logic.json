@@ -594,7 +594,7 @@
       "requirements": [
         "eWall",
         "minWave:100",
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ],
       "details": "In one battle: build 100 walls AND start 100 enraged waves."
     },
@@ -1254,7 +1254,7 @@
       "game_id": 580,
       "description": "Deplete a mana shard while there is a shadow on the battlefield.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "tRitual",
         "eManaShard",
@@ -1268,7 +1268,7 @@
       "game_id": 461,
       "description": "Deplete a shard when there are more than 300 swarmlings on the battlefield.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eManaShard",
         "minSwarmlings:300",
@@ -1470,11 +1470,13 @@
         ],
         [
           "field:A3",
-          "talismanRow:2"
+          "talismanRow:2",
+          "fieldsBeaten:0"
         ],
         [
           "field:C1",
-          "talismanRow:2"
+          "talismanRow:2",
+          "fieldsBeaten:0"
         ]
       ],
       "details": "Destroy 8 beacons before wave 8 starts."
@@ -1863,8 +1865,7 @@
       "requirements": [
         "minWave:80",
         "fieldsBeaten:0"
-      ],
-      "details": "Manually enrage 80 waves cumulatively across all battles (or in one battle, depending on stat)."
+      ]
     },
     "Jewel Box": {
       "apId": 2287,
@@ -2284,7 +2285,7 @@
       "game_id": 108,
       "description": "Harvest 9.000 mana from a corrupted mana shard.",
       "required_effort": "Major",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eCorruptedManaShard",
         "fieldsBeaten:0"
@@ -2458,7 +2459,7 @@
       "field_need": "engage",
       "requirements": [
         "sBeam",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ],
       "details": "Reach 4,500 hits on a grade-1 gem."
     },
@@ -2693,7 +2694,7 @@
       "required_effort": "Minor",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:15"
+        "fieldsBeaten:25"
       ]
     },
     "Quite a List": {
@@ -2703,7 +2704,7 @@
       "required_effort": "Major",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:40"
+        "fieldsBeaten:45"
       ],
       "details": "Talisman must hold 15 different distinct properties at once."
     },
@@ -4425,7 +4426,7 @@
           "fieldsBeaten:0"
         ],
         [
-          "fieldsBeaten:0"
+          "fieldsBeaten:10"
         ]
       ],
       "details": "Kill 100 monsters during a single time-frozen window."
@@ -5016,7 +5017,7 @@
       "requirements": [
         "eSleepingHive:1",
         "talismanRow:2",
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: lure 2,500 monsters from sleeping hives."
     },
@@ -5028,7 +5029,7 @@
       "field_need": "engage",
       "requirements": [
         "eSleepingHive:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Come Out, Come Out": {
@@ -5039,7 +5040,7 @@
       "field_need": "enter",
       "requirements": [
         "eSleepingHive:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ]
     },
     "Morning March": {
@@ -5050,7 +5051,7 @@
       "field_need": "enter",
       "requirements": [
         "eSleepingHive:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ]
     },
     "Let's Have a Look": {
@@ -5221,7 +5222,7 @@
       "requirements": [
         [
           "tDarkMasonry",
-          "fieldsBeaten:70"
+          "fieldsBeaten:75"
         ]
       ],
       "details": "Cumulative across all battles: destroy 1,000 beacons."
@@ -5234,7 +5235,7 @@
       "field_need": "engage",
       "requirements": [
         "enhancementSpells:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ]
     },
     "Enhance Like No Tomorrow": {
@@ -5245,7 +5246,7 @@
       "field_need": "engage",
       "requirements": [
         "enhancementSpells:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: cast 2,500 enhancement spells."
     },
@@ -5257,7 +5258,7 @@
       "field_need": "engage",
       "requirements": [
         "enhancementSpells:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: cast 5,000 enhancement spells."
     },
@@ -5268,7 +5269,7 @@
       "required_effort": "Trivial",
       "field_need": "engage",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ],
       "details": "Cumulative across all battles: 1,000 wasp kills."
     },
@@ -5279,7 +5280,7 @@
       "required_effort": "Minor",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: 5,000 wasp kills."
     },
@@ -5290,7 +5291,7 @@
       "required_effort": "Major",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: 20,000 wasp kills."
     },
@@ -5301,7 +5302,7 @@
       "required_effort": "Extreme",
       "field_need": "engage",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: 50,000 wasp kills."
     },
@@ -5310,10 +5311,10 @@
       "game_id": 105,
       "description": "Reach 5.000 mana harvested from shards through all the battles.",
       "required_effort": "Trivial",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eManaShard:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Mana Tap": {
@@ -5321,10 +5322,10 @@
       "game_id": 106,
       "description": "Reach 10.000 mana harvested from shards through all the battles.",
       "required_effort": "Minor",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eManaShard:1",
-        "fieldsBeaten:20"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: harvest 10,000 mana from shards."
     },
@@ -5333,10 +5334,10 @@
       "game_id": 107,
       "description": "Reach 20.000 mana harvested from shards through all the battles.",
       "required_effort": "Major",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eManaShard:1",
-        "fieldsBeaten:40"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: harvest 20,000 mana from shards."
     },
@@ -5345,7 +5346,7 @@
       "game_id": 114,
       "description": "Reach 100.000 mana harvested from shards through all the battles.",
       "required_effort": "Extreme",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eManaShard:1",
         "fieldsBeaten:75"
@@ -5360,7 +5361,7 @@
       "field_need": "engage",
       "requirements": [
         "eSwarmQueen",
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: crack 1,000 eggs."
     },
@@ -5371,7 +5372,7 @@
       "required_effort": "Trivial",
       "field_need": "engage",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Crimson Journal": {
@@ -5381,7 +5382,7 @@
       "required_effort": "Minor",
       "field_need": "engage",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: 100,000 monster kills."
     },
@@ -5392,7 +5393,7 @@
       "required_effort": "Major",
       "field_need": "engage",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: 200,000 monster kills."
     },
@@ -5405,7 +5406,7 @@
       "requirements": [
         "sPoison",
         "sTraps",
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: 1,000 kills with poison."
     },
@@ -5418,7 +5419,7 @@
       "requirements": [
         "sPoison",
         "sTraps",
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: 5,000 kills with poison."
     },
@@ -5431,7 +5432,7 @@
       "requirements": [
         "sPoison",
         "sTraps",
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: 25,000 kills with poison."
     },
@@ -5444,11 +5445,11 @@
       "requirements": [
         [
           "sPylons",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ],
         [
           "ePylons:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ]
       ],
       "details": "Cumulative across all battles: kill 1,000 monsters with pylons."
@@ -5462,11 +5463,11 @@
       "requirements": [
         [
           "sPylons",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ],
         [
           "ePylons:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ]
       ],
       "details": "Cumulative across all battles: kill 2,000 monsters with pylons."
@@ -5480,11 +5481,11 @@
       "requirements": [
         [
           "sPylons",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ],
         [
           "ePylons:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ]
       ],
       "details": "Cumulative across all battles: kill 5,000 monsters with pylons."
@@ -5497,7 +5498,7 @@
       "field_need": "engage",
       "requirements": [
         "eShrine",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Hard Reset": {
@@ -5508,7 +5509,7 @@
       "field_need": "engage",
       "requirements": [
         "eShrine",
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: kill 5,000 monsters with shrines."
     },
@@ -5520,7 +5521,7 @@
       "field_need": "engage",
       "requirements": [
         "eShrine",
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: kill 10,000 monsters with shrines."
     },
@@ -5532,7 +5533,7 @@
       "field_need": "engage",
       "requirements": [
         "eShrine",
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: kill 20,000 monsters with shrines."
     },
@@ -5545,15 +5546,15 @@
       "requirements": [
         [
           "strikeSpells:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:10"
         ],
         [
           "strikeSpells:2",
-          "fieldsBeaten:0"
+          "fieldsBeaten:10"
         ],
         [
           "strikeSpells:3",
-          "fieldsBeaten:0"
+          "fieldsBeaten:10"
         ]
       ]
     },
@@ -5566,15 +5567,15 @@
       "requirements": [
         [
           "strikeSpells:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ],
         [
           "strikeSpells:2",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ],
         [
           "strikeSpells:3",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ]
       ]
     },
@@ -5587,15 +5588,15 @@
       "requirements": [
         [
           "strikeSpells:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ],
         [
           "strikeSpells:2",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ],
         [
           "strikeSpells:3",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ]
       ],
       "details": "Cumulative across all battles: 50,000 strike spell hits."
@@ -5609,15 +5610,15 @@
       "requirements": [
         [
           "strikeSpells:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ],
         [
           "strikeSpells:2",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ],
         [
           "strikeSpells:3",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ]
       ],
       "details": "Cumulative across all battles: 100,000 strike spell hits."
@@ -5631,15 +5632,15 @@
       "requirements": [
         [
           "strikeSpells:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ],
         [
           "strikeSpells:2",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ],
         [
           "strikeSpells:3",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ]
       ]
     },
@@ -5652,15 +5653,15 @@
       "requirements": [
         [
           "strikeSpells:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ],
         [
           "strikeSpells:2",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ],
         [
           "strikeSpells:3",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ]
       ],
       "details": "Cumulative across all battles: cast 2,500 strike spells."
@@ -5674,15 +5675,15 @@
       "requirements": [
         [
           "strikeSpells:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ],
         [
           "strikeSpells:2",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ],
         [
           "strikeSpells:3",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ]
       ],
       "details": "Cumulative across all battles: cast 5,000 strike spells."
@@ -5716,7 +5717,7 @@
       "required_effort": "Minor",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:20"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: beat 1,000 waves."
     },
@@ -5727,7 +5728,7 @@
       "required_effort": "Major",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:40"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: beat 2,000 waves."
     },
@@ -5749,7 +5750,7 @@
       "required_effort": "Minor",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:10"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: 1,000 waves called early."
     },
@@ -5760,7 +5761,7 @@
       "required_effort": "Major",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:25"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: 2,000 waves called early."
     },
@@ -5771,7 +5772,7 @@
       "required_effort": "Extreme",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:50"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: 5,000 waves called early."
     },
@@ -5782,7 +5783,7 @@
       "required_effort": "Extreme",
       "field_need": "engage",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ],
       "details": "Cumulative across all battles: 1,000,000 monster kills."
     },
@@ -5840,7 +5841,7 @@
       "required_effort": "Trivial",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ],
       "details": "Cumulative across all battles: win 10 battles."
     },
@@ -5851,7 +5852,7 @@
       "required_effort": "Minor",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:10"
+        "fieldsBeaten:25"
       ]
     },
     "Forged in Battle": {
@@ -5861,7 +5862,7 @@
       "required_effort": "Major",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:40"
+        "fieldsBeaten:45"
       ]
     },
     "Well Earned": {
@@ -5920,7 +5921,7 @@
       "field_need": "engage",
       "requirements": [
         "enhancementSpells:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ],
       "details": "Cumulative across all battles: cast 500 enhancement spells."
     },
@@ -5980,7 +5981,7 @@
       "field_need": "engage",
       "requirements": [
         "eSwarmQueen",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Omelette": {
@@ -5991,7 +5992,7 @@
       "field_need": "engage",
       "requirements": [
         "eSwarmQueen",
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: crack 200 eggs."
     },
@@ -6003,7 +6004,7 @@
       "field_need": "engage",
       "requirements": [
         "eSwarmQueen",
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: crack 500 eggs."
     },
@@ -6015,7 +6016,7 @@
       "field_need": "engage",
       "requirements": [
         "tRitual",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "High Targets": {
@@ -6026,7 +6027,7 @@
       "field_need": "engage",
       "requirements": [
         "tRitual",
-        "fieldsBeaten:15"
+        "fieldsBeaten:25"
       ],
       "details": "Cumulative across all battles: 100 non-monster kills."
     },
@@ -6038,7 +6039,7 @@
       "field_need": "engage",
       "requirements": [
         "tRitual",
-        "fieldsBeaten:40"
+        "fieldsBeaten:45"
       ],
       "details": "Cumulative across all battles: 200 non-monster kills."
     },
@@ -6062,7 +6063,7 @@
       "field_need": "beat",
       "requirements": [
         "sPoison",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Charged for the Kill": {
@@ -6073,7 +6074,7 @@
       "field_need": "engage",
       "requirements": [
         "sPylons",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Icy Fingers": {
@@ -6084,7 +6085,7 @@
       "field_need": "enter",
       "requirements": [
         "strikeSpells:1",
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Build Along": {
@@ -6094,7 +6095,7 @@
       "required_effort": "Trivial",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ],
       "details": "Cumulative across all battles: build 200 structures."
     },
@@ -6116,7 +6117,7 @@
       "required_effort": "Trivial",
       "field_need": "beat",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "Early Bird": {
@@ -6126,7 +6127,7 @@
       "required_effort": "Trivial",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ]
     },
     "White Wand": {
@@ -6315,7 +6316,7 @@
       "required_effort": "Trivial",
       "field_need": "enter",
       "requirements": [
-        "fieldsBeaten:0"
+        "fieldsBeaten:10"
       ],
       "details": "Spend a cumulative total of 900 mana on banishments in one battle."
     },
@@ -6327,7 +6328,7 @@
       "field_need": "enter",
       "requirements": [
         "rWizardHunter",
-        "fieldsBeaten:0"
+        "fieldsBeaten:30"
       ],
       "details": "Call an enraged wave early while a Wizard Hunter is on the battlefield."
     },
@@ -6444,7 +6445,7 @@
       "field_need": "engage",
       "requirements": [
         "sArmorTearing",
-        "fieldsBeaten:0"
+        "fieldsBeaten:25"
       ],
       "details": "Tear 2,500 armor with wasp stings."
     },
@@ -6456,7 +6457,7 @@
       "field_need": "engage",
       "requirements": [
         "sArmorTearing",
-        "fieldsBeaten:0"
+        "fieldsBeaten:45"
       ]
     },
     "Melting Armor": {
@@ -6467,7 +6468,7 @@
       "field_need": "engage",
       "requirements": [
         "sArmorTearing",
-        "fieldsBeaten:0"
+        "fieldsBeaten:75"
       ]
     },
     "Boom": {
@@ -7124,7 +7125,6 @@
         "mEndurance",
         "fieldsBeaten:0"
       ],
-      "details": "Manually enrage 240 waves cumulatively.",
       "untrackable": true
     },
     "Green Eyed Ninja": {
@@ -7274,7 +7274,7 @@
       "game_id": 116,
       "description": "Harvest 2.500 mana from shards before wave 3 starts.",
       "required_effort": "Trivial",
-      "field_need": "enter",
+      "field_need": "engage",
       "requirements": [
         "eManaShard",
         "fieldsBeaten:0"
@@ -7741,7 +7741,7 @@
       "requirements": [
         [
           "eMarkedMonster:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:10"
         ]
       ],
       "untrackable": true
@@ -7755,7 +7755,7 @@
       "requirements": [
         [
           "eMarkedMonster:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:25"
         ]
       ],
       "details": "Cumulative across all battles: 10,000 kills on monsters with special properties.",
@@ -7770,7 +7770,7 @@
       "requirements": [
         [
           "eMarkedMonster:1",
-          "fieldsBeaten:0"
+          "fieldsBeaten:45"
         ]
       ],
       "details": "Cumulative across all battles: 20,000 kills on monsters with special properties.",
@@ -7786,7 +7786,7 @@
         [
           "eMarkedMonster",
           "minWave:70",
-          "fieldsBeaten:0"
+          "fieldsBeaten:75"
         ]
       ],
       "details": "Cumulative across all battles: 50,000 kills on monsters with special properties.",

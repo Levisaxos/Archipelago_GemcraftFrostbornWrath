@@ -608,6 +608,12 @@ package ui {
                 if (text != null)
                     parts.push(text);
             }
+            var floor:int = (_evaluator != null) ? _evaluator.fieldBeatenFloor(strId) : 0;
+            if (floor > 0) {
+                var have:int = _evaluator.countFieldsInLogic();
+                if (have < floor)
+                    parts.push("Needs " + floor + " fields in logic (" + have + "/" + floor + ")");
+            }
             if (parts.length > 0)
                 return parts.join("; ");
             return (stageParent(strId) != null) ? "Requires " + stageParent(strId) + " to be in logic" : "Blocked";

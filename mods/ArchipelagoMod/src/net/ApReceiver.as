@@ -251,6 +251,8 @@ package net {
                     AV.serverData.serverOptions.difficulty = int(sd.difficulty);
                 if (sd.field_parents !== undefined)
                     AV.serverData.serverOptions.fieldParents = sd.field_parents;
+                if (sd.field_beaten_floors !== undefined)
+                    AV.serverData.serverOptions.fieldBeatenFloors = sd.field_beaten_floors;
                 if (sd.wl_eff_xp !== undefined)
                     AV.serverData.serverOptions.wlEffXp = sd.wl_eff_xp;
                 if (sd.xp_trait_ap_ids !== undefined)

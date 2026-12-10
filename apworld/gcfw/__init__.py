@@ -1231,6 +1231,12 @@ class GemcraftFrostbornWrathWorld(World):
         field_parents = dict(getattr(self, "field_parents", {}))
         for _fsid in free_stages:
             field_parents.pop(_fsid, None)
+        # Per-stage fields-beaten floor (rulesdata_settings.tile_fields_beaten,
+        # starter group exempt, capped), resolved in set_rules: {str_id: N>0}.
+        # The mod gates BEAT (in logic) and ENGAGE on it; ENTER is not gated.
+        field_beaten_floors = dict(getattr(self, "field_beaten_floors", {}))
+        for _fsid in free_stages:
+            field_beaten_floors.pop(_fsid, None)
         _wl_diff_name = _DG_DIFFS[self.options.difficulty.value]
         wl_eff_xp = {sid: int(x) for sid, x in _DG_EFF[_wl_diff_name].items()}
         xp_trait_ap_ids = [item_table[n].id for n in _DG_XPT]
@@ -1270,6 +1276,7 @@ class GemcraftFrostbornWrathWorld(World):
             "goal":                  self.options.goal.value,
             "difficulty":            self.options.difficulty.value,
             "field_parents":         field_parents,
+            "field_beaten_floors":   field_beaten_floors,
             # Derived-WL inputs for the mod (mirror difficulty_gates.derived_wl).
             "wl_eff_xp":             wl_eff_xp,
             "xp_trait_ap_ids":       xp_trait_ap_ids,

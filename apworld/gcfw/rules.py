@@ -2188,11 +2188,73 @@ def set_rules(world: "GemcraftFrostbornWrathWorld") -> None:
         if _par is not None:
             world.field_parents[_s["str_id"]] = _par
 
+    # === PER-TILE FIELDS-BEATEN FLOOR ===
+    # A field on tile X needs >= tile_fields_beaten[X] fields beaten in logic
+    # (held "<sid> Cleared" events) to be BEATABLE, and its `field_need`
+    # "engage" achievements need the same floor. "enter" is not gated. The
+    # starter group is exempt. Unlike the parent gate this applies under every
+    # field-token granularity: a count floor can't contradict a progressive
+    # unlock order, it only delays beating that tile. Capped at the number of
+    # fields on OTHER tiles so a hand-tuned value can never be unreachable.
+    # world.field_beaten_floors = {sid: N>0}, shipped to the mod as-is.
+    from .rulesdata_settings import tile_fields_beaten as _tile_floors
+    _tile_sizes: dict = {}
+    for _s in stages:
+        _tl = _s["str_id"][0]
+        _tile_sizes[_tl] = _tile_sizes.get(_tl, 0) + 1
+    world.field_beaten_floors = {}
+    for _s in stages:
+        _sid = _s["str_id"]
+        if _sid in world.start_sids or _sid in free_sids:
+            continue
+        _n = min(int(_tile_floors.get(_sid[0], 0)), len(stages) - _tile_sizes[_sid[0]])
+        if _n > 0:
+            world.field_beaten_floors[_sid] = _n
+
+    def _gated_chain_len(sid):
+        """Fields the parent gate alone guarantees beaten before `sid`: its
+        ancestors up to and including the first exempt one (the gate on the
+        last gated ancestor needs that one Cleared too)."""
+        n = 0
+        cur = sid
+        while True:
+            par = _gate_parent(cur)
+            if par is None:
+                return n
+            n += 1
+            cur = par
+
+    def _beat_floor(sid):
+        """The floor the BEAT rules must add: 0 when the parent chain already
+        implies it (every stage under default settings — vanilla depth >= the
+        tile's lowest depth), so the hot entrance closure only pays for it when
+        it actually binds (progressive tokens, custom / random starts)."""
+        n = world.field_beaten_floors.get(sid, 0)
+        return n if n > _gated_chain_len(sid) else 0
+
     def _gate_rule(sid):
         _par = _gate_parent(sid)
-        if _par is None:
+        _n = _beat_floor(sid)
+        if _par is None and _n <= 0:
             return _always_true
-        return lambda state, _c=f"{_par} Cleared": state.has(_c, player)
+        if _n <= 0:
+            return lambda state, _c=f"{_par} Cleared": state.has(_c, player)
+        if _par is None:
+            return lambda state, n=_n: _fields_beaten(state, player) >= n
+        return (lambda state, _c=f"{_par} Cleared", n=_n:
+                    state.has(_c, player) and _fields_beaten(state, player) >= n)
+
+    # ENGAGE floor: folded into the per-stage pouch rule, which only the engage
+    # paths consult (_can_enter_any_stage need_pouch / _any_engageable_stage).
+    # Uses the FULL floor: engage has no parent gate to make it redundant.
+    for _sid, _n in world.field_beaten_floors.items():
+        _pr = _STAGE_POUCH_RULES.get((player, _sid))
+        if _pr is None or _pr is _always_true:
+            _STAGE_POUCH_RULES[(player, _sid)] = (
+                lambda state, n=_n: _fields_beaten(state, player) >= n)
+        else:
+            _STAGE_POUCH_RULES[(player, _sid)] = (
+                lambda state, r=_pr, n=_n: r(state) and _fields_beaten(state, player) >= n)
 
     for _stage in stages:
         _sid = _stage["str_id"]
@@ -2205,8 +2267,15 @@ def set_rules(world: "GemcraftFrostbornWrathWorld") -> None:
         if _gate is not _always_true:
             _ents = multiworld.get_region(_sid, player).entrances
             _tok = _entrance_token.get(_sid)
-            _pc = f"{_gate_parent(_sid)} Cleared"
-            if _FUSE_ENTRANCE and _tok is not None and len(_ents) == 1:
+            _par = _gate_parent(_sid)
+            _pc = f"{_par} Cleared" if _par is not None else None
+            _bf = _beat_floor(_sid)
+            if _bf > 0:
+                # Floor binds (rare: progressive tokens / custom starts): plain
+                # compose; the fused fast path below stays parent-only.
+                for _ent in _ents:
+                    _ent.access_rule = _compose_and([_ent.access_rule, _gate])
+            elif _FUSE_ENTRANCE and _tok is not None and len(_ents) == 1:
                 # FUSE token + gate into a SINGLE closure. Composing them costs 3
                 # Python frames per evaluation (compose wrapper + token lambda +
                 # gate lambda) and AP's region BFS re-evaluates every stage

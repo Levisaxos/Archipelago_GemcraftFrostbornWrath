@@ -13,6 +13,11 @@ package data {
         // entry. Achievement progress floors are `fieldsBeaten:N` tokens inside
         // each achievement's requirements (achievement_logic.json).
         public var fieldParents:Object;          // str_id -> vanilla parent str_id
+        // Per-tile fields-beaten floor, resolved per stage by the apworld
+        // (starter group exempt): a stage is in logic (BEAT) and engage-able
+        // only once at least fieldBeatenFloors[str_id] fields are in logic.
+        // ENTER is not gated. Absent = no floor.
+        public var fieldBeatenFloors:Object;     // str_id -> int
         // Derived-WL inputs (mirror difficulty_gates.derived_wl). Derived WL =
         // levelFromXp( sum(wlEffXp[strId] over cleared fields) * xpTraitMultiplier[eff] ),
         // where eff is the effective XP-trait count after the harness gate:
@@ -107,6 +112,7 @@ package data {
             goal = 0;
             difficulty = 1;
             fieldParents = {};
+            fieldBeatenFloors = {};
             wlEffXp = {};
             xpTraitApIds = [];
             xpTraitMultiplier = [1.0, 1.0, 1.0, 1.0, 1.0]; // DROPPED 2026-07-19: trait multiplier no longer affects WL. Slot_data ships [1,1,1,1,1]; this fallback matches.
